@@ -1,0 +1,32 @@
+# docker compose -f deployment/compose.yaml up --build
+# Dashboard + API: http://localhost:8000   (data persists in the "ooc-data" volume)
+#
+# USB serial access to an ESP32 is NOT configured: run the backend on the host
+# (see README) or use the Wi-Fi HTTP transport, which works with this compose file.
+name: organ-on-chip
+services:
+  backend:
+    build: { context: .., dockerfile: deployment/Dockerfile.backend }
+    ports: ["8000:8000"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      OOC_CONFIG_PATH: /app/config/demo.yaml
+      OOC_DATA_DIR: /data
+      OOC_DATABASE_URL: sqlite:////data/organ_on_chip.db
+    volumes:
+      - ooc-data:/data
+    restart: unless-stopped
+
+  simulator:
+    build: { context: .., dockerfile: deployment/Dockerfile.simulator }
+    environment:
+      OOC_SIM_DEVICE_TOKEN: ${OOC_SIM_DEVICE_TOKEN:-}
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+    profiles: ["sim"]     # start with: docker compose --profile sim up
+
+volumes:
+  ooc-data:

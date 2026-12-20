@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "Organ-on-Chip System API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set baseUrl (default http://127.0.0.1:8000). If auth is enabled set operatorToken / deviceToken."
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8000"},
+    {"key": "operatorToken", "value": ""},
+    {"key": "deviceToken", "value": ""},
+    {"key": "deviceId", "value": "esp32-sim-01"},
+    {"key": "seq", "value": "1"},
+    {"key": "proposalId", "value": ""}
+  ],
+  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{operatorToken}}", "type": "string"}]},
+  "event": [{"listen": "prerequest", "script": {"exec": ["pm.collectionVariables.set('seq', Date.now() % 2000000000);"]}}],
+  "item": [
+    {"name": "Health", "item": [
+      {"name": "GET /health", "request": {"method": "GET", "url": "{{baseUrl}}/health"},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.test('ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"]}}]},
+      {"name": "GET /ready", "request": {"method": "GET", "url": "{{baseUrl}}/ready"},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('has database status', () => pm.expect(pm.response.json()).to.have.property('database'));"]}}]}
+    ]},
+    {"name": "Telemetry", "item": [
+      {"name": "POST telemetry (valid, simulated)", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/telemetry",
+        "header": [{"key": "Content-Type", "value": "application/json"}, {"key": "X-Device-Token", "value": "{{deviceToken}}"}],
+        "body": {"mode": "raw", "raw": "{\n  \"device_id\": \"{{deviceId}}\", \"firmware_version\": \"postman\", \"boot_id\": \"postman\",\n  \"sequence_number\": {{seq}}, \"timestamp_status\": \"missing\", \"operating_mode\": \"simulation\", \"source\": \"simulated\",\n  \"readings\": [{\"sensor_id\": \"sim-ph-01\", \"measurement_key\": \"ph\", \"value\": 7.4, \"unit\": \"pH\"}]\n}"}},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('accepted', () => pm.expect(pm.response.json().status).to.eql('accepted'));"]}}]},
+      {"name": "POST telemetry (malformed) -> 422", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/telemetry",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"device_id\": \"x\"}"}},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('422', () => pm.response.to.have.status(422));"]}}]},
+      {"name": "POST telemetry (unknown device) -> 404", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/telemetry",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"device_id\": \"nope\", \"firmware_version\": \"x\", \"sequence_number\": 1, \"operating_mode\": \"x\", \"source\": \"live\", \"readings\": [{\"sensor_id\": \"a\", \"measurement_key\": \"b\", \"value\": 1, \"unit\": \"u\"}]}"}},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('404', () => pm.response.to.have.status(404));"]}}]},
+      {"name": "GET latest", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/telemetry/latest"}},
+      {"name": "GET history", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/api/v1/telemetry/history?measurement_key=dissolved_oxygen&minutes=15", "host": ["{{baseUrl}}"], "path": ["api", "v1", "telemetry", "history"], "query": [{"key": "measurement_key", "value": "dissolved_oxygen"}, {"key": "minutes", "value": "15"}]}}},
+      {"name": "GET devices", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/devices"}}
+    ]},
+    {"name": "Configuration", "item": [
+      {"name": "GET config", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/config"}},
+      {"name": "POST validate (invalid)", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/config/validate",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"yaml\": \"config_name: x\"}"}},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('invalid', () => pm.expect(pm.response.json().valid).to.eql(false));"]}}]}
+    ]},
+    {"name": "Analytics & alerts", "item": [
+      {"name": "GET analytics summary", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/analytics/summary"}},
+      {"name": "GET active alerts", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/alerts?status=active"}},
+      {"name": "GET events", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/events?limit=50"}}
+    ]},
+    {"name": "Control", "item": [
+      {"name": "GET control status", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/control/status"},
+       "event": [{"listen": "test", "script": {"exec": ["const p = pm.response.json().active_proposal; if (p) pm.collectionVariables.set('proposalId', p.id);"]}}]},
+      {"name": "POST evaluate rules", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/control/proposals"}},
+      {"name": "POST approve", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/control/approve",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"proposal_id\": \"{{proposalId}}\", \"note\": \"postman\"}"}}},
+      {"name": "POST manual command beyond max step -> 409", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/control/proposals",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"actuator_id\": \"perfusion_pump\", \"value\": 50}"}},
+       "event": [{"listen": "test", "script": {"exec": ["pm.test('blocked', () => pm.response.to.have.status(409));"]}}]},
+      {"name": "POST emergency stop", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/control/emergency-stop",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"reason\": \"postman test\"}"}}},
+      {"name": "POST reset emergency stop", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/control/emergency-stop/reset",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"reason\": \"postman test done\"}"}}},
+      {"name": "POST scenario gradual_drift", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/simulation/scenario",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"scenario\": \"gradual_drift\"}"}}}
+    ]},
+    {"name": "ML", "item": [
+      {"name": "GET formats", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/ml/formats"}},
+      {"name": "POST dataset upload", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/ml/datasets",
+        "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": ""}, {"key": "name", "value": "my dataset", "type": "text"}]}}},
+      {"name": "GET datasets", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/ml/datasets"}},
+      {"name": "POST train", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/ml/train",
+        "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\"dataset_id\": \"<id>\", \"target_column\": \"label\"}"}}},
+      {"name": "GET models", "request": {"method": "GET", "url": "{{baseUrl}}/api/v1/ml/models"}},
+      {"name": "POST pickle upload -> 415", "request": {"method": "POST", "url": "{{baseUrl}}/api/v1/ml/datasets",
+        "body": {"mode": "formdata", "formdata": [{"key": "file", "type": "file", "src": ""}]}, "description": "Choose any .pkl file"}}
+    ]}
+  ]
+}

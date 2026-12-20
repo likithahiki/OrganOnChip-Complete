@@ -1,0 +1,25 @@
+# Backend + built dashboard in one image (the backend serves frontend/dist).
+FROM node:24-slim AS frontend
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/package-lock.json* ./
+RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+COPY frontend/ ./
+RUN npx vite build
+
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    OOC_CONFIG_PATH=/app/config/demo.yaml OOC_DATA_DIR=/data \
+    OOC_DATABASE_URL=sqlite:////data/organ_on_chip.db OOC_FRONTEND_DIST=/app/frontend/dist
+WORKDIR /app/backend
+COPY backend/requirements.txt ./
+RUN grep -v '^pywin32' requirements.txt > /tmp/req.txt && pip install --no-cache-dir -r /tmp/req.txt
+COPY backend/ ./
+# The hosted simulation engine imports simulator.sensor_simulator.simulator.Plant from /app.
+COPY simulator/ /app/simulator/
+COPY config/ /app/config/
+COPY --from=frontend /src/frontend/dist /app/frontend/dist
+RUN useradd --create-home ooc && mkdir -p /data && chown ooc /data
+USER ooc
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status==200 else 1)"
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

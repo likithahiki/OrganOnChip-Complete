@@ -1,0 +1,35 @@
+# Build context for deployment/compose.yaml (context: ..). Keeps host-only files out of
+# the images: Windows node_modules/.venv would overwrite the Linux ones built in the image.
+.git
+.kiro
+**/node_modules
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.hypothesis
+**/*.egg-info
+**/*.tsbuildinfo
+**/*.log
+logs
+**/logs
+
+# Local data, databases, uploaded datasets, trained models
+data
+**/*.db
+**/*.db-wal
+**/*.db-shm
+
+# Secrets (.env.example is kept)
+.env
+**/.env
+!.env.example
+firmware/esp32/include/secrets.h
+
+# Build output: the image builds the dashboard itself
+frontend/dist
+frontend/build
+frontend/coverage
+firmware/**/.pio
+dist

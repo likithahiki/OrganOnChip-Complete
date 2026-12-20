@@ -1,0 +1,9 @@
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN pip install --no-cache-dir httpx==0.29.0 PyYAML==6.0.5
+COPY simulator/ /app/simulator/
+COPY config/ /app/config/
+RUN useradd ooc
+USER ooc
+CMD ["python", "-m", "simulator.sensor_simulator.simulator", "--api", "http://backend:8000", "--config", "/app/config/demo.yaml"]
