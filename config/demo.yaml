@@ -1,0 +1,301 @@
+# =============================================================================
+#  SIMULATION DEMO PROFILE  -  NOT A BIOLOGICAL OR HARDWARE CONFIGURATION
+# =============================================================================
+#  Every number in this file is an arbitrary placeholder chosen so the
+#  simulator produces visible behaviour during a demonstration. None of these
+#  values are validated sensor ranges, biological targets or actuator limits.
+#  The backend labels all data from this profile as SIMULATED, and the
+#  experiment profile is marked demo_only, which blocks physical actuation.
+#
+#  For real hardware start from config/system.example.yaml instead.
+# =============================================================================
+schema_version: 1
+config_name: "Simulation demo (placeholder values)"
+description: >
+  Simulator-only profile used to demonstrate the closed loop
+  sense -> validate -> process -> predict -> decide -> actuate -> verify -> record.
+operating_mode: simulation
+
+devices:
+  - device_id: esp32-sim-01
+    display_name: "Virtual ESP32 (simulator)"
+    board: "SIMULATED"
+    firmware_version: "sim-0.1.0"
+    connection_type: simulated
+    heartbeat_interval_s: 5
+    simulated: true
+
+measurements:
+  - measurement_key: flow_rate
+    display_name: "Channel flow rate"
+    unit: "uL/min"
+    precision: 2
+    stale_after_seconds: 10
+    anomaly:
+      zscore_threshold: 5
+      basis: "DEMO ENGINEERING SETTING - not validated"
+
+  - measurement_key: dissolved_oxygen
+    display_name: "Dissolved oxygen"
+    unit: "%"
+    precision: 1
+    stale_after_seconds: 10
+    warning_low: 56
+    warning_high: 75
+    limits_basis: "DEMO PLACEHOLDER - not a biological limit"
+    anomaly:
+      zscore_threshold: 5
+      max_rate_per_minute: 2
+      basis: "DEMO ENGINEERING SETTING - not validated"
+
+  - measurement_key: temperature
+    display_name: "Medium temperature"
+    unit: "degC"
+    precision: 2
+    stale_after_seconds: 10
+    warning_low: 36.0
+    warning_high: 38.0
+    critical_low: 35.0
+    critical_high: 39.0
+    limits_basis: "DEMO PLACEHOLDER - not a biological limit"
+    anomaly:
+      zscore_threshold: 5
+      flatline_seconds: 60
+      basis: "DEMO ENGINEERING SETTING - not validated"
+
+  - measurement_key: ph
+    display_name: "pH"
+    unit: "pH"
+    precision: 2
+    stale_after_seconds: 10
+    anomaly:
+      zscore_threshold: 5
+      basis: "DEMO ENGINEERING SETTING - not validated"
+
+sensors:
+  - sensor_id: sim-flow-01
+    device_id: esp32-sim-01
+    display_name: "Simulated flow sensor"
+    measurement_key: flow_rate
+    unit: "uL/min"
+    model: "SIMULATED"
+    interface: "simulated"
+    sampling_interval_s: 1
+    calibration_reference: "N/A - simulated"
+    enabled: true
+    source: simulated
+  - sensor_id: sim-do-01
+    device_id: esp32-sim-01
+    display_name: "Simulated DO sensor"
+    measurement_key: dissolved_oxygen
+    unit: "%"
+    model: "SIMULATED"
+    interface: "simulated"
+    sampling_interval_s: 1
+    calibration_reference: "N/A - simulated"
+    enabled: true
+    source: simulated
+  - sensor_id: sim-temp-01
+    device_id: esp32-sim-01
+    display_name: "Simulated temperature sensor"
+    measurement_key: temperature
+    unit: "degC"
+    model: "SIMULATED"
+    interface: "simulated"
+    sampling_interval_s: 1
+    calibration_reference: "N/A - simulated"
+    enabled: true
+    source: simulated
+  - sensor_id: sim-ph-01
+    device_id: esp32-sim-01
+    display_name: "Simulated pH sensor"
+    measurement_key: ph
+    unit: "pH"
+    model: "SIMULATED"
+    interface: "simulated"
+    sampling_interval_s: 1
+    calibration_reference: "N/A - simulated"
+    enabled: true
+    source: simulated
+
+actuators:
+  - actuator_id: perfusion_pump
+    device_id: esp32-sim-01
+    display_name: "Simulated perfusion pump"
+    type: "simulated pump"
+    model: "SIMULATED"
+    interface: "simulated"
+    command_units: "uL/min"
+    safe_state: 0
+    safe_state_verified: true      # simulated actuator only
+    initial_value: 20
+    allowed_min: 0
+    allowed_max: 50
+    max_change_per_command: 5
+    timeout_s: 8
+    enabled: true
+    hardware_verified: false       # there is no hardware in this profile
+    limits_basis: "DEMO PLACEHOLDER - simulated actuator"
+    safe_state_policy: set_value   # drive to safe_state (0) when the system goes safe
+
+experiment_profile:
+  profile_id: demo-sim-profile
+  name: "Demo A (placeholder)"
+  version: "1"
+  owner: "demo"
+  approved_by: null
+  demo_only: true
+  targets:
+    dissolved_oxygen:
+      target: 60
+      tolerance: 4
+      basis: "DEMO PLACEHOLDER - not a biological target"
+  allowed_modes: [simulation, monitoring, manual, supervised_auto]
+
+# Switchable profiles (shown as pills in the dashboard header). For a real chip,
+# add one profile per tissue model with team-supplied, approved targets.
+# These two exist only to demonstrate switching; their numbers are placeholders.
+profile_presets:
+  - profile_id: demo-sim-profile
+    name: "Demo A (placeholder)"
+    version: "1"
+    owner: "demo"
+    approved_by: null
+    demo_only: true
+    targets:
+      dissolved_oxygen: { target: 60, tolerance: 4, basis: "DEMO PLACEHOLDER - not a biological target" }
+    allowed_modes: [simulation, monitoring, manual, supervised_auto]
+  - profile_id: demo-sim-profile-b
+    name: "Demo B (placeholder)"
+    version: "1"
+    owner: "demo"
+    approved_by: null
+    demo_only: true
+    targets:
+      dissolved_oxygen: { target: 66, tolerance: 3, basis: "DEMO PLACEHOLDER - not a biological target" }
+    allowed_modes: [simulation, monitoring, manual, supervised_auto]
+
+control:
+  automatic_control_enabled: false   # only affects physical actuators
+  require_operator_approval: true
+  loop_interval_s: 2
+  proposal_expiry_s: 300
+  command_expiry_s: 30
+
+control_rules:
+  - rule_id: do-via-perfusion
+    measurement_key: dissolved_oxygen
+    actuator_id: perfusion_pump
+    response: increase_raises
+    actuator_change_per_unit_error: 1.0
+    use_prediction: false
+    observation_window_s: 15
+    min_points: 5
+    min_interval_s: 45
+    verify_window_s: 20
+    min_improvement_fraction: 0.2
+    min_data_quality: 0.6
+    enabled: true
+    basis: "DEMO ENGINEERING SETTING - not validated"
+
+analytics:
+  window_seconds: 300
+  interval_s: 5
+  prediction_horizon_s: 60
+  min_points: 5
+  store_predictions: true
+
+simulation:
+  seed: 42
+  device_id: esp32-sim-01
+  publish_interval_s: 1
+  disclaimer: "SIMULATED DATA - NOT A BIOLOGICAL MEASUREMENT"
+  measurements:
+    flow_rate:        { baseline: 20.0, noise_std: 0.3,  drift_per_minute: 0.0,  spike_magnitude: 8.0, lower_bound: 0 }
+    dissolved_oxygen: { baseline: 62.0, noise_std: 0.6,  drift_per_minute: -4.0, spike_magnitude: 15.0, lower_bound: 0, upper_bound: 100 }
+    temperature:      { baseline: 37.0, noise_std: 0.05, drift_per_minute: 0.15, spike_magnitude: 3.0 }
+    ph:               { baseline: 7.40, noise_std: 0.01, drift_per_minute: -0.01, spike_magnitude: 0.4 }
+  effects:
+    - { actuator_id: perfusion_pump, measurement_key: flow_rate,        gain: 1.0, time_constant_s: 2 }
+    - { actuator_id: perfusion_pump, measurement_key: dissolved_oxygen, gain: 1.5, time_constant_s: 5 }
+
+# Default settings for the New Simulation page (one block per mandatory parameter).
+# DEMONSTRATION / PROVISIONAL - NOT VALIDATED. Every number below is derived only
+# from the placeholder values already in this file; none is a biological range.
+simulation_parameters:
+  ph:
+    measurement_key: ph
+    unit: "pH"
+    initial: 7.40            # simulation.measurements.ph.baseline
+    target: 7.40             # same baseline (no ph target exists in this file)
+    warning_low: 7.20        # target - 0.5 x spike_magnitude (0.4)
+    warning_high: 7.60
+    critical_low: 7.00       # target - 1 x spike_magnitude
+    critical_high: 7.80
+    min: 6.60                # target - 2 x spike_magnitude
+    max: 8.20
+    significant_change: 0.1  # 0.25 x spike_magnitude
+    validated: false
+    basis: >-
+      DEMONSTRATION / PROVISIONAL - NOT VALIDATED. Derived from this file's demo
+      simulator placeholders (ph baseline 7.40, spike_magnitude 0.4); demo.yaml defines
+      no ph limits. Not a biological range. No actuator controls ph in this profile.
+    actuator_id: null
+  temperature:
+    measurement_key: temperature
+    unit: "degC"
+    initial: 37.0            # simulation.measurements.temperature.baseline
+    target: 37.0             # baseline = midpoint of the demo warning limits
+    warning_low: 36.0        # measurements.temperature.warning_low
+    warning_high: 38.0       # measurements.temperature.warning_high
+    critical_low: 35.0       # measurements.temperature.critical_low
+    critical_high: 39.0      # measurements.temperature.critical_high
+    min: 34.0                # baseline - spike_magnitude (3.0)
+    max: 40.0                # baseline + spike_magnitude
+    significant_change: 0.5  # half the warning-to-critical gap (1.0)
+    validated: false
+    basis: >-
+      DEMONSTRATION / PROVISIONAL - NOT VALIDATED. Thresholds copied from this file's
+      demo temperature placeholder limits; min/max and significant_change derived from
+      the demo simulator baseline and spike_magnitude. Not a biological range. No
+      actuator controls temperature in this profile.
+    actuator_id: null
+  oxygen:
+    measurement_key: dissolved_oxygen
+    unit: "%"
+    oxygen_kind: dissolved_oxygen   # the simulator models dissolved oxygen in %, not mg/L
+    initial: 62.0            # simulation.measurements.dissolved_oxygen.baseline
+    target: 60.0             # experiment_profile.targets.dissolved_oxygen.target
+    warning_low: 56.0        # measurements.dissolved_oxygen.warning_low
+    warning_high: 75.0       # measurements.dissolved_oxygen.warning_high
+    critical_low: 48.0       # warning_low - 2 x target tolerance (4)
+    critical_high: 83.0      # warning_high + 2 x target tolerance
+    min: 0.0                 # simulation lower_bound
+    max: 100.0               # simulation upper_bound
+    significant_change: 4.0  # experiment target tolerance
+    validated: false
+    basis: >-
+      DEMONSTRATION / PROVISIONAL - NOT VALIDATED. Warning limits and target copied
+      from this file's demo dissolved-oxygen placeholders; demo.yaml defines no
+      critical limits, so they are derived as warning limit -/+ 2 x the demo target
+      tolerance. min/max are the simulator bounds. Not a biological range. Influenced
+      by the simulated perfusion pump (effect gain 1.5), not an oxygen-supply actuator.
+    actuator_id: perfusion_pump
+  flow:
+    measurement_key: flow_rate
+    unit: "uL/min"
+    initial: 20.0            # simulation.measurements.flow_rate.baseline = pump initial_value
+    target: 20.0             # same (no flow target exists in this file)
+    warning_low: 15.0        # target - pump max_change_per_command (5)
+    warning_high: 25.0
+    critical_low: 10.0       # target - 2 x max_change_per_command
+    critical_high: 30.0
+    min: 0.0                 # perfusion_pump allowed_min
+    max: 50.0                # perfusion_pump allowed_max
+    significant_change: 5.0  # perfusion_pump max_change_per_command
+    validated: false
+    basis: >-
+      DEMONSTRATION / PROVISIONAL - NOT VALIDATED. Derived from this file's demo
+      placeholders (flow baseline 20, perfusion_pump initial 20, allowed 0-50,
+      max_change_per_command 5); demo.yaml defines no flow limits. Not a validated range.
+    actuator_id: perfusion_pump

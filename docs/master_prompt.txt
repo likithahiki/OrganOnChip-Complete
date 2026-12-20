@@ -1,0 +1,490 @@
+﻿
+ORGAN-ON-CHIP SYSTEM
+Growing Life in Fluid
+MASTER IMPLEMENTATION PROMPT FOR KIRO IDE
+A configurable, sensor-driven, AI-assisted microfluidic platform with closed-loop control
+Prepared from the uploaded Organ-on-Chip presentation and the supplied event software stack.
+
+How to use this document
+Copy the complete section titled “MASTER PROMPT — GIVE THIS TO KIRO IDE” into Kiro IDE. Give Kiro access to the project workspace and ask it to follow the prompt in stages. Do not ask it to generate the entire system in one unverified step. Require it to inspect the repository, create a plan, implement one layer at a time, run tests, and report what is genuinely working.
+This specification separates requirements stated in the presentation from implementation choices. The presentation defines the concept and workflow, but it does not identify exact sensor models, pump/valve models, chip geometry, cell type, calibration ranges, or validated biological operating limits. Those values must be supplied by the project team or left as configurable placeholders. Kiro must never fabricate them.
+Source-grounded project definition
+Project title: Organ-on-Chip System: Growing Life in Fluid.
+Concept: an intelligent, AI-driven microfluidic platform for adaptive tissue-development research.
+Problem: static biological models do not accurately reproduce dynamic fluid, nutrient and oxygen environments; existing platforms may lack continuous monitoring and real-time regulation.
+Need: an integrated sensor-driven platform with closed-loop feedback, continuous monitoring and regulation of the fluidic and biological microenvironment.
+Solution: a controlled fluidic microenvironment around living cells and tissue, supported by integrated sensing and automated regulation.
+Workflow in the presentation: sensors detect conditions; a microcontroller collects and timestamps data; Python processes data; an AI model analyzes patterns and predicts settings; decision logic determines adjustments; fluid-control hardware responds.
+Intended application areas: drug testing, disease modelling, regenerative medicine and a scalable AI platform.
+Feasibility framing: commercially available sensing and microfluidic components with open-source software.
+The presentation states an estimated prototype cost of “around 5000cha”. This appears incomplete or malformed. Do not silently convert it into a currency or a confirmed budget. Treat the budget as “to be confirmed by the team” until the team supplies the currency, bill of materials and current component prices.
+Software and development tools supplied by the team
+Tool
+Required use in this project
+Kiro implementation instruction
+Arduino IDE 2.x or PlatformIO with ESP32 board support and sensor libraries installed
+Firmware development, ESP32 board support and sensor communication.
+Support one selected firmware workflow. Keep pin assignments, sensor drivers, communication settings and calibration values in configuration files. Do not assume a sensor model.
+Python 3.10+ with pip/venv; backend requirements installed in advance
+Backend services, data processing, AI inference, decision logic and API.
+Use a virtual environment, pinned requirements, clear modules, type hints where practical, structured logging and tests.
+PostgreSQL/MySQL or SQLite (or Firebase) with a DB viewer
+Persist sensor readings, configuration, events, predictions, actuator commands and audit history.
+Implement a repository/data-access layer so the selected database can be changed without rewriting business logic. Choose one default only after asking the team or inspecting existing project configuration.
+Docker Desktop with Docker Compose
+Repeatable local development and deployment of backend, database and dashboard where appropriate.
+Provide Dockerfiles, compose configuration, environment examples, health checks and persistent database volumes. Hardware access may remain on the host if USB/serial passthrough is not reliable.
+Testing tools: pytest/Jest/Vitest, Postman, and k6 or Locust for load tests
+Backend, frontend, API, integration and load testing.
+Use pytest for Python; use Jest or Vitest if a JavaScript/TypeScript frontend is created; provide Postman collection and k6 or Locust scenarios.
+Git and a GitHub account for every member; Phase-1 repo cloned and running on two laptops
+Version control, team collaboration and reproducible setup.
+Preserve the Phase-1 repository, inspect it before editing, document branch/commit practices and prove that a clean clone can run on two separate laptops.
+MASTER PROMPT — GIVE THIS TO KIRO IDE
+Copy everything from the next heading through the end of this section into Kiro IDE.
+1. Your role and overall mission
+Act as a senior full-stack, embedded-systems, IoT, Python/AI and test engineer. Build a working prototype of the Organ-on-Chip System: Growing Life in Fluid. The system must be a modular, sensor-driven, AI-assisted microfluidic monitoring and control platform. It must continuously collect environmental measurements, timestamp and process them, display them, analyze trends, generate recommendations or predictions, and—only when explicitly enabled and safe—send control commands to fluid-control hardware. The core behaviour is a closed feedback loop: sense → validate → process → predict → decide → actuate → verify → record → repeat.
+Do not build a decorative dashboard that only displays hard-coded values. Build a testable application with a functioning backend, a real or simulated ESP32 data path, persistent storage, configurable sensors, a transparent decision layer, and a safe actuator abstraction. The system must work in simulation mode even when the physical chip, sensors, pumps or valves are not connected.
+2. Source of truth, scope and non-invention rules
+Treat the uploaded Organ-on-Chip presentation as the source for the project purpose, problem statement, solution concept, workflow and intended impact.
+Treat the supplied software installation list as the required development environment.
+Do not invent or hard-code sensor types, sensor ranges, calibration constants, fluid composition, flow-rate targets, pressure limits, oxygen targets, temperature targets, chip dimensions, cell types, pump types, valve types or biological protocols.
+Create configuration fields and clearly labelled placeholders for every unspecified component or operating parameter.
+When a hardware detail is missing, ask the team one focused question at a time or continue using a simulator and mark the value as NOT CONFIGURED.
+Keep a traceability file mapping each implemented feature to a slide requirement, supplied software requirement, or explicitly labelled engineering assumption.
+Never describe simulated data as real biological measurements. Clearly label simulated, replayed, disconnected, stale and live hardware data.
+Do not claim that the system has proven biological efficacy, improves tissue growth, replaces animal testing, or is clinically validated. Those are research goals and potential impacts, not outcomes established by this prototype.
+Do not enable unattended biological operation by default. Default to simulation or monitoring-only mode until the team configures and validates hardware, limits and emergency stops.
+3. Product goals and functional requirements
+ID
+Requirement
+FR-01 Sensor acquisition
+Receive readings from configured sensors through the ESP32 or simulator. Each reading must include sensor ID, measurement name, value, unit, timestamp, quality/status and source (live/simulated/replay).
+FR-02 Microcontroller
+ESP32 firmware must acquire supported sensor readings, timestamp them, validate basic communication status and transmit them to the Python backend using a documented protocol.
+FR-03 Backend processing
+Python backend must validate incoming payloads, normalize units only where conversion rules are explicitly configured, detect missing/invalid/stale data and store valid readings.
+FR-04 AI analysis
+Provide a replaceable analysis module that can begin with transparent statistical or rule-based logic and later accept a trained model. Do not pretend a model is trained if no training dataset exists.
+FR-05 Decision logic
+Convert validated measurements and AI outputs into proposed control actions using configurable rules, safety bounds, rate limits and operating mode.
+FR-06 Fluid control
+Provide an actuator interface for the team's selected pump/valve/flow-control hardware. In simulation, record and visualize proposed actions without energizing hardware.
+FR-07 Closed-loop verification
+After a command, compare subsequent sensor readings with the expected response. Record command, acknowledgement, outcome, timeout and any fault.
+FR-08 Dashboard
+Display live connection state, sensor readings, historical trends, alerts, predictions, operating mode, actuator status and event history.
+FR-09 Database
+Persist sensor data, configuration versions, predictions, control decisions, actuator events, alarms, user actions and system health.
+FR-10 Safety
+Provide monitoring-only, simulation, manual and supervised-automatic modes; emergency stop; actuator interlocks; stale-data handling; configurable limits; and audit logs.
+FR-11 Reconfiguration
+Allow sensor and actuator channels, units, sample intervals, thresholds and model settings to be changed through configuration rather than source-code edits wherever practical.
+FR-12 Reproducibility
+A new team member must be able to clone the repository, install dependencies, start the simulator/backend/dashboard and run tests using the README.
+4. Proposed architecture
+Implement the following logical layers. Keep them loosely coupled and communicate through documented interfaces.
+Layer
+Responsibility
+Preferred implementation
+Physical microfluidic layer
+Chip, fluid paths, reservoirs and selected flow-control components. Exact parts are team-supplied.
+Documented hardware interface; no invented specifications.
+Sensing layer
+Measure configured environmental variables relevant to the team's experiment.
+Sensor adapters connected to ESP32; simulator adapters for development.
+Embedded layer
+Acquire, timestamp, package and transmit measurements; receive approved commands; report device health.
+ESP32 firmware using Arduino IDE 2.x or PlatformIO.
+Communication layer
+Transport telemetry and commands with validation and acknowledgement.
+Choose a documented protocol after inspecting hardware/network constraints; keep transport replaceable.
+Backend/API layer
+Ingestion, validation, storage, analysis, decision-making and device coordination.
+Python 3.10+ service with documented REST endpoints and/or a message channel.
+AI/analytics layer
+Trend analysis, anomaly detection and optional prediction.
+Python modules; baseline rules first, trained model only when data is supplied.
+Control layer
+Authorize, limit, dispatch and verify fluid-control commands.
+Actuator abstraction, interlocks, safe defaults and command audit trail.
+Data layer
+Persist telemetry, configurations, alerts and control history.
+One selected SQL database or Firebase behind a repository interface.
+Presentation layer
+Live dashboard, charts, device state, alerts and operator controls.
+A maintainable web frontend; choose framework after inspecting Phase-1 repository.
+Deployment/operations
+Reproducible setup, logs, tests and local services.
+Docker Compose where suitable; host-side serial connection documented separately.
+5. Repository inspection and project structure
+Before writing code, inspect the existing Phase-1 Git repository. Identify its language, framework, working features, dependency files, branches, environment variables and run instructions. Do not delete or overwrite working code without explaining why. Produce a short architecture assessment and a migration plan. Preserve useful Phase-1 work and make small, reviewable commits.
+If no suitable structure exists, propose and create a structure similar to the following. Adapt names to the actual framework rather than forcing this exact layout:
+organ-on-chip/  firmware/    esp32/      src/      include/      platformio.ini or Arduino project files      README.md  backend/    app/      api/      ingestion/      sensors/      analytics/      ai/      decision/      actuators/      safety/      database/      services/      config/    tests/    requirements.txt    .env.example  frontend/    src/      components/      pages/      charts/      services/      state/    tests/  simulator/    sensor_simulator/    actuator_simulator/    scenarios/  database/    migrations/    seed/  deployment/    Dockerfile.backend    Dockerfile.frontend    compose.yaml  tests/    integration/    performance/    hardware/  docs/    architecture.md    hardware-matrix.md    api.md    calibration-records-template.md    safety-and-validation.md    traceability.md  postman/    collection.json  .gitignore  README.md
+6. Hardware discovery and configurable component model
+Create a hardware inventory before implementing device-specific drivers. Ask the team to provide the exact ESP32 board variant, sensor make/model, sensor interface, wiring/pin map, power requirements, pump/valve/actuator model, driver circuit, communication method and any available datasheets. Record unknown fields as TBD. Do not assume that an ESP32 pin can directly drive a pump, valve or other load.
+Configuration object
+Required fields (as applicable)
+Rule
+Sensor definition
+sensor_id, display_name, measurement_key, unit, interface, address/channel, sampling_interval, calibration_reference, enabled, source
+Values are team-configured. Driver must expose a common read() result.
+Measurement definition
+measurement_key, unit, minimum/maximum if validated, warning thresholds if supplied, stale_after_seconds, precision
+Never create biological limits without an authoritative team-supplied basis.
+ESP32 device
+device_id, board, firmware_version, connection_type, serial_port or network endpoint, heartbeat_interval
+Do not hard-code a laptop-specific COM port.
+Actuator definition
+actuator_id, type, interface, safe_state, command_units, allowed_range, maximum_change_rate, timeout, enabled
+Keep disabled until driver, electrical interface and limits are verified.
+Experiment profile
+profile_id, name, configured measurements, target values, tolerances, allowed modes, owner, version
+Targets are supplied and approved by the team; no default biological targets.
+AI model
+model_id, version, input_features, output_features, training_data_reference, validation_metrics, enabled
+Untrained or unvalidated models cannot control hardware.
+Use a central configuration file (YAML or JSON) with schema validation. Separate non-secret settings from secrets. Provide a safe example configuration with placeholder values and a configuration validation command.
+# Illustrative schema only — replace TBD values with verified hardware details.device:  device_id: "esp32-organ-chip-01"  board: "TBD"  transport: "TBD"       # serial / Wi-Fi / other supported transportsensors:  - sensor_id: "sensor-01"    measurement_key: "TBD"    model: "TBD"    interface: "TBD"    unit: "TBD"    enabled: falseactuators:  - actuator_id: "fluid-control-01"    model: "TBD"    type: "TBD"    safe_state: "TBD"    enabled: falseoperating_mode: "simulation"control:  automatic_control_enabled: false  require_operator_approval: true
+7. ESP32 firmware requirements
+Use Arduino IDE 2.x or PlatformIO, as selected by the team. Keep firmware source and setup instructions in the repository.
+Create a hardware abstraction layer so each sensor driver is isolated from telemetry formatting and communication code.
+Use non-blocking scheduling where practical. Sensor acquisition, communication, heartbeat and command handling must not freeze one another.
+Each telemetry message must contain device_id, firmware_version, sequence_number, timestamp or timestamp status, sensor_id, measurement_key, value, unit, quality/status and operating mode.
+If the ESP32 clock is not synchronized, mark the timestamp as device-local/unsynchronized and let the backend add a server_received_at timestamp. Never silently treat an unsynchronized time as authoritative.
+Validate sensor readings for parse errors, unavailable devices, out-of-range electrical values and communication failures. Preserve invalid readings as diagnostic events rather than presenting them as valid measurements.
+Implement connection retry with bounded backoff, heartbeat reporting and a clear disconnected state.
+Receive commands only through an authenticated/authorized command path appropriate to the chosen prototype network. Validate command schema, actuator ID, range, mode and command expiry on the device.
+Provide a firmware safe state after boot, watchdog reset, communication loss or invalid command. Exact physical safe state must be confirmed for each actuator.
+Never drive a pump/valve directly from a microcontroller GPIO unless the selected hardware documentation explicitly supports it. Require an appropriate driver/interface and electrical review.
+Add serial diagnostics that can be disabled or reduced for normal operation. Do not print credentials or sensitive data.
+Include a firmware simulator or mock input path so the backend can be developed without a connected board.
+Provide a firmware README explaining board selection, libraries, pin mapping, build/upload steps, serial monitor use, calibration placeholders and troubleshooting.
+8. Python backend requirements
+Use Python 3.10 or newer and a virtual environment. Pin compatible dependencies in requirements.txt or an equivalent lock file.
+Separate API routes, ingestion, sensor normalization, AI/analytics, decision logic, actuator drivers, safety checks and database access.
+Validate every incoming payload with explicit schemas. Reject malformed messages safely and record a diagnostic reason.
+Use structured logs with timestamps, severity, device ID, request/correlation ID and event type.
+Expose health and readiness endpoints. Health must distinguish application process health from ESP32 connection and sensor availability.
+Implement graceful startup/shutdown, connection cleanup, database migrations and clear error handling.
+Make the backend resilient to duplicate messages using device ID plus sequence number or another documented idempotency key.
+Do not block telemetry ingestion while running a slow model. Use a controlled background task/queue if needed and document how events are ordered.
+Keep the API documented with request/response examples and error codes. Use OpenAPI documentation if the selected framework supports it.
+Suggested endpoint responsibilities (adapt route names to the chosen framework):
+Endpoint purpose
+Expected behaviour
+GET /health
+Report backend process health.
+GET /ready
+Report database and required service readiness.
+GET /api/v1/devices
+List known devices and connection state.
+POST /api/v1/telemetry
+Validate and ingest a telemetry payload.
+GET /api/v1/telemetry/latest
+Return latest valid reading per configured measurement.
+GET /api/v1/telemetry/history
+Return bounded historical data using time and measurement filters.
+GET /api/v1/config
+Return safe, non-secret active configuration and version.
+POST /api/v1/config/validate
+Validate a proposed configuration without applying it.
+GET /api/v1/alerts
+List active and historical alerts.
+POST /api/v1/control/proposals
+Create a proposed action; do not actuate automatically unless the approved mode allows it.
+POST /api/v1/control/approve
+Approve a pending command when operator approval is required.
+POST /api/v1/control/emergency-stop
+Trigger the configured emergency-stop workflow and record the event.
+9. AI, analytics and decision logic
+Implement AI in stages. The presentation calls for an AI model that analyzes patterns and predicts settings, but it does not provide a dataset, model architecture, labels, validation results or target variables. Therefore, the first working version must use transparent baseline analytics and rules, not a fictional trained model.
+Stage A — data quality and descriptive analytics: calculate recent averages, ranges, rates of change, missing-data ratios and trend summaries for configured measurements.
+Stage B — anomaly detection: implement configurable statistical/rule-based alerts. Make thresholds configurable and label them as engineering settings until validated by the team.
+Stage C — prediction interface: define a stable model interface that accepts a timestamped feature window and returns a prediction, confidence/quality information, model version and explanation metadata.
+Stage D — trained model: only train or load a model when the team supplies suitable representative data, target labels or a defensible prediction target, and a validation plan. Separate training, validation and inference code.
+Stage E — decision proposal: convert analytics/model outputs into a proposed setting or action. Record the evidence, rule/model version, input readings, reason, expected effect and uncertainty.
+Do not use AI output as an unrestricted actuator command. All proposals must pass deterministic safety and authorization checks.
+If model confidence is low, input data are stale, sensors disagree, or a feature is missing, fall back to no action and raise an alert.
+Store model version, input feature names, timestamp, output, confidence/quality and decision trace for reproducibility.
+Provide a baseline mode that operates without machine learning so the prototype remains demonstrable when no training data are available.
+10. Decision engine and closed-loop fluid control
+Implement the control process as a state machine. Keep sensing, prediction, decision, approval, actuation and verification as separate steps. The system must not continuously chase noisy readings or oscillate between commands.
+State
+Behaviour
+INITIALIZING
+Load and validate configuration; confirm services; keep actuators in verified safe state.
+SIMULATION
+Use generated/replayed data and simulated actuators. No physical outputs.
+MONITORING
+Read and display live sensors. Do not send actuator commands.
+PROPOSAL_PENDING
+Create a suggested action and show its reason and supporting measurements.
+AWAITING_APPROVAL
+Wait for authorized operator approval if supervised control is configured.
+ACTUATING
+Send one validated command through the selected driver and await acknowledgement.
+VERIFYING
+Check subsequent readings and command status against configured response criteria.
+FAULT
+Block new automatic actions, raise an alert and enter the actuator-specific verified safe state where possible.
+EMERGENCY_STOP
+Cancel pending actions, block new actuation and execute the verified emergency-stop procedure.
+Use configurable deadband/hysteresis and minimum time between adjustments to reduce rapid switching.
+Enforce configured command bounds, maximum change per command, command expiry and actuator timeout.
+Require valid, fresh sensor readings before any control decision.
+If a command is not acknowledged, times out, or produces an unexpected response, stop automatic control and raise a fault.
+Record proposed action, approval, command payload, acknowledgement, measured response, final status and operator identity where applicable.
+Provide manual override and emergency stop in the dashboard. Manual override must not bypass hard safety limits.
+Never invent a universal flow rate, pressure, oxygen level, temperature or nutrient target. The experiment owner must supply and validate them.
+Do not connect automatic control to living tissue until the physical setup, fluid path, sensor calibration, actuator behaviour, safe states and experimental limits have been independently reviewed by the responsible team.
+11. Database and data model
+Support the team's selected database: PostgreSQL, MySQL, SQLite or Firebase. First inspect the Phase-1 repository and ask which database is available. If the team has no preference, recommend a simple local development default and document how to switch. Keep database-specific code behind repositories or adapters.
+Logical entity
+Suggested fields
+devices
+device_id, name, board, firmware_version, status, last_seen_at, created_at
+sensor_definitions
+sensor_id, device_id, measurement_key, model, interface, unit, enabled, config_version
+telemetry
+id, device_id, sensor_id, measurement_key, value, unit, device_timestamp, received_at, quality, source, sequence_number
+experiment_profiles
+profile_id, name, configuration_json, version, approved_by, created_at
+predictions
+id, model_id, model_version, input_window_reference, output_json, confidence, created_at
+control_proposals
+id, proposed_action, reason, input_reference, rule_or_model_version, status, created_at
+actuator_events
+id, actuator_id, command, requested_by, approved_by, sent_at, acknowledged_at, result, fault
+alerts
+id, severity, code, message, source, opened_at, acknowledged_at, resolved_at
+audit_events
+id, actor, action, target, details_json, timestamp
+system_events
+id, component, event_type, status, details_json, timestamp
+Use migrations and seed data for demonstration profiles only. Mark all seed telemetry as simulated.
+Store timestamps consistently (UTC in storage; localize only in the UI).
+Index common time-series queries by measurement/device and timestamp.
+Set retention and export rules as configuration; do not silently delete research records.
+Never store passwords, API keys or database credentials in source control.
+12. Dashboard and user experience
+Build a clean research-instrument dashboard. It should feel like a dependable laboratory monitoring application, not a generic marketing website. Prioritize legibility, status visibility and safe operation.
+Overview page: project/system status, current operating mode, ESP32 connection, database/backend health and active alerts.
+Sensor panel: one card per configured measurement, showing value, unit, source (LIVE/SIMULATED/REPLAY), quality, last-updated time and sensor status.
+Trend page: time-series charts with selectable measurement and time range; visibly mark missing/stale data and simulated segments.
+AI/analytics page: trend summaries, anomaly alerts, predictions, model version, confidence/quality and plain-language explanation.
+Control page: current actuator state, pending proposals, approval workflow, command history, manual controls and emergency stop.
+Configuration page: sensor/actuator inventory, enabled state, units, sampling interval and experiment profile. Validate before applying changes.
+Event log: searchable chronological history of connection events, faults, operator actions, predictions and actuator commands.
+Use clear states: Connected, Disconnected, Stale, Simulated, Fault, Awaiting Approval, Monitoring Only and Automatic Control.
+Never make a green status depend only on the backend being online; show sensor and actuator health separately.
+Use responsive layout so the dashboard works on the two team laptops and common tablet/desktop sizes.
+Include loading, empty, error and disconnected states. Do not show fake live data when no device is connected.
+13. Simulator and demonstration mode
+A reliable simulator is mandatory because the exact hardware may not be available during development or the event. It must exercise the same backend ingestion and control interfaces as real hardware.
+Generate plausible synthetic telemetry for configured measurement keys, units and sample intervals. Clearly label it SIMULATED.
+Allow a demonstration operator to select normal, gradual drift, sudden spike, sensor disconnected, stale data, noisy sensor and actuator timeout scenarios.
+Allow deterministic random seeds or fixed replay files so the same demonstration can be repeated.
+Provide simulated actuator responses and show the command-to-response verification cycle.
+Make it impossible to mistake simulation for real measurements: persistent labels, source fields and dashboard indicators are required.
+Provide a one-command startup path for the simulator, backend, database and frontend.
+14. Security, reliability and safety
+Use environment variables for secrets and provide only placeholder values in .env.example.
+Validate and sanitize all API inputs. Apply authentication/authorization appropriate to the prototype before exposing control endpoints.
+Restrict control actions to authorized users and log every configuration change and command approval.
+Use network timeouts, bounded retries, idempotency and clear error handling.
+Handle ESP32 disconnection, sensor failure, database outage, malformed data, model failure and frontend/backend loss.
+On uncertain state, prefer no automatic actuation. The safe state must be defined for each actual actuator by the project team.
+Provide a physical emergency-stop design only after the actual electrical and mechanical components are known; software emergency stop alone is not a substitute for a verified hardware safety mechanism.
+Do not present this prototype as a medical device, diagnostic system or clinically validated instrument.
+Do not provide or invent biological culture protocols. The team must use approved institutional procedures and qualified supervision for any living-cell experiments.
+15. Testing and quality assurance
+Test level
+Required tests and tools
+Python unit tests
+pytest: schema validation, parsing, unit conversion (only configured conversions), stale-data detection, analytics, decision rules, safety interlocks, repositories and API services.
+Frontend tests
+Jest or Vitest if a JS/TS frontend is used: rendering, data states, chart inputs, control approval and emergency-stop interaction.
+API tests
+Postman collection for health, telemetry ingestion, history, configuration validation, proposals, approvals and error cases.
+Firmware tests
+Build verification, sensor-driver mocks, malformed command handling, reconnect behaviour, watchdog/safe-state behaviour and telemetry format.
+Integration tests
+Simulator → API → database → analytics → decision proposal → simulated actuator → verification → dashboard.
+Fault-injection tests
+Disconnected ESP32, missing sensor, stale readings, invalid payload, database unavailable, model unavailable, actuator timeout and duplicate telemetry.
+Performance tests
+k6 or Locust: telemetry ingestion rate, concurrent dashboard users, API latency, database growth and recovery under burst traffic.
+Two-laptop reproducibility
+Clone the Phase-1/final GitHub repository on two laptops and follow only the README. Record any environment-specific differences.
+Do not claim tests pass unless they were actually executed. In the final report, list the exact command, result, date and any skipped test with reason.
+16. Docker, local deployment and setup
+Provide Docker Desktop and Docker Compose setup for backend, frontend and database where suitable.
+Use health checks, named volumes for persistent database data, environment variables and clear port documentation.
+Do not assume that a container can automatically access a USB serial port. Document the selected approach for ESP32 serial access: host-run backend, explicit device passthrough, or network transport.
+Provide a development mode that runs Python in a venv and the frontend with its normal development server.
+Provide a clean shutdown and data persistence procedure.
+Document firewall/network requirements if the ESP32 communicates over Wi-Fi.
+Include database migration and optional demo seed commands.
+Never commit .env files, private keys, passwords or personal access tokens.
+17. GitHub collaboration and two-laptop workflow
+Preserve the existing Phase-1 repository and inspect its status before making changes.
+Create a clear branch strategy, such as main for stable work and feature branches for firmware, backend, dashboard and integration.
+Add .gitignore for Python environments, build artifacts, frontend dependencies, IDE files, logs, secrets and local databases.
+Commit in small logical units with meaningful messages.
+Write README instructions that work on a clean machine.
+Create a team setup checklist and record versions of Python, Arduino IDE/PlatformIO, ESP32 board package, libraries, Docker and database.
+Verify setup on two laptops. Do not assume that a project working on the developer's machine is portable.
+18. Required development phases and Kiro working method
+Phase
+Kiro deliverable
+Phase 0 — inspect and clarify
+Inspect Phase-1 repository and presentation requirements. Identify existing stack and working features. Produce questions for missing hardware details. Do not make destructive changes.
+Phase 1 — architecture and skeleton
+Create architecture diagram, traceability matrix, repository structure, configuration schema, README and environment examples. Confirm the plan before implementation.
+Phase 2 — simulator-first backend
+Build telemetry schemas, simulator, ingestion API, database layer, health endpoints and tests. Demonstrate stored time-series readings.
+Phase 3 — dashboard
+Build overview, sensor cards, trends, device status, event log and visible simulation labels using real API data.
+Phase 4 — ESP32 firmware
+Implement firmware abstraction, configured sensor drivers, telemetry format, heartbeat and communication. Use mocks until exact hardware details are confirmed.
+Phase 5 — analytics and AI interface
+Implement data quality, trends, anomaly rules and replaceable prediction interface. Do not fabricate a trained model.
+Phase 6 — decision and actuator simulation
+Build state machine, proposal/approval workflow, safety checks, simulated actuator and response verification.
+Phase 7 — physical hardware integration
+Only after exact parts, wiring, datasheets, electrical interface, safe states and operating limits are supplied and reviewed. Integrate one component at a time.
+Phase 8 — reliability and performance
+Run unit, integration, fault-injection, API and load tests. Fix defects and document results.
+Phase 9 — event-ready packaging
+Prepare Docker Compose, setup scripts, Postman collection, two-laptop verification, demo scenario and troubleshooting guide.
+At the end of every phase, stop and report: files created/modified, features completed, commands executed, tests passed/failed, assumptions made, unresolved questions, and the next phase. Do not claim completion based only on generated code. Run the application and tests.
+19. Acceptance criteria — what counts as a working prototype
+A clean clone can be installed and started using the README on two separate laptops.
+The simulator sends timestamped telemetry through the same ingestion path intended for the ESP32.
+The backend validates and stores readings, including source and quality status.
+The dashboard displays actual API/database data and clearly distinguishes live, simulated, stale and disconnected states.
+Historical charts and event logs show stored data rather than hard-coded frontend arrays.
+Analytics produces traceable summaries or alerts from the input readings.
+The AI interface reports whether a model is configured and validated; no fictional trained model is presented.
+Decision logic creates a proposed action with an explanation and supporting data.
+Simulation mode executes the proposal against a simulated actuator and verifies a simulated response.
+Physical actuator commands remain disabled until hardware configuration, limits, safe states and approval are verified.
+Emergency stop, stale-data blocking, actuator timeout and sensor-disconnect scenarios are tested.
+Database records include telemetry, predictions, proposals, actuator events, alerts and audit history.
+Docker Compose or documented local startup works reproducibly; secrets are not committed.
+A Postman collection and automated tests are included, and actual test outcomes are reported.
+20. Event demonstration sequence
+Start the database, backend, simulator and dashboard. Show the overall system health.
+Show that sensor readings are explicitly marked SIMULATED if the physical ESP32/sensors are not connected.
+Open the sensor trends and show how incoming readings are timestamped and stored.
+Trigger a gradual drift or abnormal reading scenario and show the analytics/alert response.
+Show the AI/analytics output, including model status and explanation. If no trained model is available, state that the current demonstration uses baseline analytics/rules.
+Show the decision engine generating a proposed fluid-control adjustment and explaining why it was proposed.
+Approve the proposal if the demonstration mode requires approval. Show the simulated actuator command and its acknowledgement.
+Show the feedback verification step and how the next readings are used to evaluate the response.
+Trigger a sensor disconnect or actuator timeout and demonstrate that the system blocks further automatic actions and raises a fault.
+Finish by showing the event/audit history and explaining how the same interfaces connect to verified physical hardware.
+21. Required deliverables from Kiro
+A complete runnable repository with firmware, backend, frontend, simulator, database and deployment files as applicable.
+Architecture diagram and data-flow diagram.
+Hardware inventory and configurable component matrix with TBD fields where details are missing.
+ESP32 firmware source and build/upload instructions.
+Python backend source, dependency file and API documentation.
+AI/analytics baseline and replaceable model interface.
+Decision engine, safety state machine and actuator abstraction.
+Database schema/migrations and example data clearly labelled as simulated.
+Dashboard with live API integration, charts, status indicators and event history.
+Docker Compose and local development instructions.
+pytest and frontend test suites where applicable, Postman collection and k6/Locust scripts.
+README, .env.example, troubleshooting guide, two-laptop setup checklist and event demo script.
+Traceability matrix mapping each project requirement to code modules and tests.
+Final implementation report with completed, partial, blocked and untested items clearly separated.
+22. Final instruction to Kiro
+Build this as a real, modular engineering prototype—not a static UI mockup. Begin by inspecting the existing Phase-1 repository and identifying the actual tools and frameworks already in use. Preserve working code. Ask for missing hardware information instead of guessing. Implement the simulator-first end-to-end workflow before connecting physical hardware. Keep all sensor and actuator details configurable. Use ESP32 firmware with Arduino IDE 2.x or PlatformIO, Python 3.10+ for backend and AI/analytics, the team-selected database, Docker Desktop/Compose, Git/GitHub, pytest and the selected frontend/API/load-test tools. Make every layer testable in isolation and through integration tests. Do not report a feature as working until you have run it. Do not enable physical closed-loop operation until the team has supplied and validated the components, calibration, operating limits, electrical interface and safety procedure.
+
+Appendix A — Configuration variables the team must fill in
+Use this as a hardware and experiment discovery checklist. These are not assumed values.
+Variable
+Team input
+Why Kiro needs it
+ESP32 board variant
+TBD
+Correct board package, pin capabilities and firmware target.
+Sensor make/model for each measurement
+TBD
+Correct library, driver, range and communication protocol.
+Sensor interface and wiring/pin map
+TBD
+Correct electrical and firmware integration.
+Measurement name and unit
+TBD
+Consistent telemetry, charts and analytics.
+Sampling interval
+TBD
+Firmware scheduling, backend throughput and chart resolution.
+Calibration method/reference
+TBD
+Interpretation and quality status of readings.
+Experiment target and permitted tolerance
+TBD; validated by responsible team
+Decision rules and alerts.
+Fluid-control hardware model
+TBD
+Driver and command interface.
+Actuator driver/power interface
+TBD
+Electrical safety and correct control.
+Actuator safe state and emergency procedure
+TBD; physically verified
+Fault handling and shutdown.
+Communication method
+TBD
+Serial, Wi-Fi or other transport implementation.
+Database selection
+PostgreSQL / MySQL / SQLite / Firebase
+Persistence and deployment configuration.
+Frontend framework, if already selected
+TBD / inspect Phase-1 repo
+Avoid unnecessary rewrites.
+Training dataset and prediction target
+TBD / not available
+Whether a genuine ML model can be trained and validated.
+Budget and bill of materials
+TBD; presentation text says “around 5000cha”
+Cost estimation cannot be finalized until currency and component list are confirmed.
+Appendix B — Requirements traceability to the presentation
+Presentation content
+Implementation mapping
+Problem: static models fall short; dynamic fluid, nutrient and oxygen environments matter.
+Configurable measurement model, time-series acquisition, trends and experiment profiles. Exact variables and targets are team-defined.
+No real-time control; need continuous monitoring and regulation.
+ESP32 telemetry, backend ingestion, dashboard, alerts, actuator abstraction and control state machine.
+Need integrated sensor-driven platform with closed-loop feedback.
+Sensor adapters, decision engine, approval/safety checks, actuation and response verification.
+Living microenvironment around cells and tissue.
+Microfluidic hardware interface and experiment configuration; no biological protocol or cell-specific parameters are assumed.
+Microcontroller collects and timestamps sensor data.
+ESP32 firmware with sequence numbers, timestamp status and backend receive timestamp.
+AI model analyzes patterns and predicts settings.
+Analytics pipeline and replaceable prediction interface; trained model only after dataset and validation are supplied.
+Decision logic determines required adjustments.
+Transparent rule engine and proposal records with reasons.
+Python processes data in real time.
+Python backend ingestion, analytics, API and orchestration.
+Automated decision-making triggers precise fluid regulation.
+Supervised actuator command workflow with configurable limits and hardware-specific safety validation.
+Self-monitoring and adaptive; no manual intervention required.
+System health monitoring and optional supervised automation; unattended biological control is not enabled by default.
+Feasibility: commercially available components and open-source software.
+Modular hardware adapters and the specified ESP32/Python/database/Docker toolchain.
+Impact: drug testing, disease modelling, regenerative medicine and scalable AI platform.
+Document as intended application areas, not validated outcomes of the prototype.
+Appendix C — Important accuracy notes
+The supplied presentation does not list exact sensors or fluid-control components. The master prompt intentionally requires component discovery and configuration.
+The presentation mentions fluid, nutrient and oxygen conditions but does not define which of these will be physically measured in the first prototype.
+The presentation describes AI prediction but supplies no dataset or model. The implementation therefore starts with baseline analytics and a model interface.
+The presentation says automated regulation and no manual intervention; this document implements a safe staged route to automation, with monitoring and supervised control first.
+The presentation's cost text “around 5000cha” is retained as an unresolved source value. Confirm the intended amount and currency before publishing a budget.
+A software prototype and simulated feedback loop do not prove that living tissue is being maintained or that a biological result has been achieved.
+

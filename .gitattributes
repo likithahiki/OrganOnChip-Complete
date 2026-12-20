@@ -1,0 +1,10 @@
+# Normalise line endings in the repository; Windows checkouts get CRLF where it matters.
+* text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
+*.woff2 binary

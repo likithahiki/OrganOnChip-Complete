@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.log
+
+# Local data, databases, uploaded datasets, trained models
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+firmware/esp32/include/secrets.h
+
+# Firmware build
+firmware/esp32/.pio/
+
+# IDE / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local per-laptop hardware config
+config/system.yaml
+
+# Kiro session/workspace state (not project code)
+.kiro/sessions/
+
+# TypeScript build info
+*.tsbuildinfo

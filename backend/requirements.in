@@ -1,0 +1,43 @@
+# Top-level backend dependencies. The exact, tested versions are pinned in
+# requirements.txt (generated with `pip freeze` after installing this file).
+
+# --- API / service ---
+fastapi
+uvicorn[standard]
+pydantic>=2
+pydantic-settings
+python-multipart
+PyYAML
+SQLAlchemy>=2
+alembic
+httpx
+argon2-cffi     # Argon2id password hashing (user accounts)
+
+# --- analytics / ML ---
+numpy
+pandas
+scipy
+scikit-learn
+joblib
+matplotlib
+Pillow
+
+# --- dataset formats (uploads) ---
+openpyxl        # .xlsx / .xlsm
+xlrd            # legacy .xls
+odfpy           # .ods
+pyarrow         # .parquet / .feather / .arrow
+h5py            # .h5 / .hdf5
+lxml            # .xml
+pyreadstat      # .sav / .zsav / .por (SPSS), .sas7bdat, .xpt
+flowio          # .fcs (flow cytometry)
+tifffile        # multi-page / 16-bit microscopy .tif / .tiff
+
+# --- optional, but used when available ---
+umap-learn      # UMAP embedding; falls back to t-SNE if it cannot be imported
+pyserial        # host-side serial bridge for the ESP32
+psutil          # launcher: lists network adapters for --lan
+
+# --- testing / load testing ---
+pytest
+locust

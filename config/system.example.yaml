@@ -1,0 +1,165 @@
+# =============================================================================
+#  LIVE HARDWARE TEMPLATE  -  every hardware value is TBD until the team supplies it
+# =============================================================================
+#  Copy to config/system.yaml, fill in verified values, then validate:
+#      cd backend
+#      .venv\Scripts\python -m app.config.validate ..\config\system.yaml
+#
+#  Rules (from the master implementation prompt):
+#   * Do not invent sensor ranges, calibration constants, targets or limits.
+#   * Any limit or target must carry a `basis` naming its authoritative source.
+#   * Actuators stay disabled until driver, electrical interface, limits and
+#     safe state have been verified (hardware_verified / safe_state_verified).
+# =============================================================================
+schema_version: 1
+config_name: "Organ-on-Chip live hardware (NOT CONFIGURED)"
+description: "Template. Replace TBD values with verified hardware details."
+operating_mode: monitoring
+
+devices:
+  - device_id: esp32-organ-chip-01
+    display_name: "ESP32 controller"
+    board: "TBD"                 # exact ESP32 board variant
+    firmware_version: "TBD"
+    connection_type: "TBD"       # serial | wifi_http
+    serial_port: null            # set per laptop in config/system.yaml, never hard-code in firmware
+    network_endpoint: null
+    heartbeat_interval_s: 5
+    simulated: false
+
+measurements:
+  - measurement_key: measurement_01     # e.g. the variable the team decides to measure first
+    display_name: "Measurement 01 (TBD)"
+    unit: "TBD"
+    precision: 2
+    stale_after_seconds: 30
+    # valid_min / valid_max / warning_* / critical_* : add only with a limits_basis
+    limits_basis: "NOT CONFIGURED"
+
+sensors:
+  - sensor_id: sensor-01
+    device_id: esp32-organ-chip-01
+    display_name: "Sensor 01 (TBD)"
+    measurement_key: measurement_01
+    unit: "TBD"
+    model: "TBD"
+    interface: "TBD"             # I2C / SPI / UART / analog / ...
+    address: "TBD"               # I2C address, channel or pin
+    sampling_interval_s: 1
+    calibration_reference: "TBD"
+    enabled: false
+    source: live
+
+actuators:
+  - actuator_id: fluid-control-01
+    device_id: esp32-organ-chip-01
+    display_name: "Fluid control 01 (TBD)"
+    type: "TBD"                  # pump / valve / pressure controller
+    model: "TBD"
+    interface: "TBD"             # driver board / PWM / DAC / serial ...
+    command_units: "TBD"
+    safe_state: null             # physically verified safe setting
+    safe_state_verified: false
+    initial_value: null
+    allowed_min: null
+    allowed_max: null
+    max_change_per_command: null
+    timeout_s: 10
+    enabled: false
+    hardware_verified: false
+    limits_basis: "NOT CONFIGURED"
+    safe_state_policy: set_value # set_value (drive to safe_state) | hold (keep last value)
+
+experiment_profile:
+  profile_id: profile-not-configured
+  name: "NOT CONFIGURED"
+  version: "0"
+  owner: "TBD"
+  approved_by: null
+  demo_only: false
+  targets: {}                    # supplied and approved by the experiment owner
+  allowed_modes: [simulation, monitoring]
+
+control:
+  automatic_control_enabled: false
+  require_operator_approval: true
+  loop_interval_s: 5
+  proposal_expiry_s: 300
+  command_expiry_s: 30
+
+control_rules: []
+
+analytics:
+  window_seconds: 300
+  interval_s: 10
+  prediction_horizon_s: 60
+  min_points: 5
+  store_predictions: true
+
+# Default New Simulation settings for the four mandatory parameters.
+# All values are TBD (null) until supplied with a basis. Ordering rule:
+#   min <= critical_low <= warning_low <= target <= warning_high <= critical_high <= max
+# and initial within [min, max]. measurement_key / actuator_id must reference
+# entries above once they exist.
+simulation_parameters:
+  ph:
+    measurement_key: null
+    unit: "TBD"
+    initial: null
+    target: null
+    min: null
+    max: null
+    warning_low: null
+    warning_high: null
+    critical_low: null
+    critical_high: null
+    significant_change: null
+    validated: false
+    basis: "NOT CONFIGURED"
+    actuator_id: null
+  temperature:
+    measurement_key: null
+    unit: "TBD"
+    initial: null
+    target: null
+    min: null
+    max: null
+    warning_low: null
+    warning_high: null
+    critical_low: null
+    critical_high: null
+    significant_change: null
+    validated: false
+    basis: "NOT CONFIGURED"
+    actuator_id: null
+  oxygen:
+    measurement_key: null
+    unit: "TBD"
+    oxygen_kind: null            # dissolved_oxygen | concentration | supply_rate
+    initial: null
+    target: null
+    min: null
+    max: null
+    warning_low: null
+    warning_high: null
+    critical_low: null
+    critical_high: null
+    significant_change: null
+    validated: false
+    basis: "NOT CONFIGURED"
+    actuator_id: null
+  flow:
+    measurement_key: null
+    unit: "TBD"
+    initial: null
+    target: null
+    min: null
+    max: null
+    warning_low: null
+    warning_high: null
+    critical_low: null
+    critical_high: null
+    significant_change: null
+    validated: false
+    basis: "NOT CONFIGURED"
+    actuator_id: null
